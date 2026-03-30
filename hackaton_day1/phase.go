@@ -37,7 +37,7 @@ func main() {
 				fmt.Println("not a hex")
 				return
 			}
-			answer, _ := gid("1E")
+			answer, _ := gid(value)
 			fmt.Println(answer)
 
 		case "2":
@@ -48,7 +48,7 @@ func main() {
 				fmt.Println("not a bin")
 				return
 			}
-			answer, _ := gideon("10")
+			answer, _ := gideon(value)
 			fmt.Println(answer)
 		case "exit":
 			fmt.Println("good bye")
