@@ -25,6 +25,9 @@ func main() {
 	text = up(text)
 	text = low(text)
 	text = cap(text)
+	text = up2(text)
+	text = low2(text)
+	text = cap2(text)
 
 	fmt.Println("Processed text:", text)
 
