@@ -14,7 +14,7 @@ func main() {
 
 	input := os.Args[1]
 
-	data, err := LoadBanner("standard.txt")
+	data, err := loadStandard("standard.txt")
 	if err != nil {
 		fmt.Println("error")
 	}

@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func LoadBanner(filename string) (map[rune][]string, error) {
+func loadStandard(filename string) (map[rune][]string, error) {
 
 	data, err := os.ReadFile(filename)
 	if err != nil {
@@ -22,7 +22,7 @@ func LoadBanner(filename string) (map[rune][]string, error) {
 
 	gideon := make(map[rune][]string)
 	ascii := rune(32)
-	for i := 0; i < len(line); i += 9 {
+	for i := 1; i < len(line); i += 9 {
 
 		if ascii > 126 {
 			break
