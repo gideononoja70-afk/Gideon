@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func loadStandard(filename string) (map[rune][]string, error) {
+func LoadBanner(filename string) (map[rune][]string, error) {
 
 	data, err := os.ReadFile(filename)
 	if err != nil {

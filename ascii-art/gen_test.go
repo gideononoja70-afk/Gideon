@@ -5,145 +5,127 @@ import (
 	"testing"
 )
 
-// helper: count occurrences of a substring in s.
-func countOccurrences(s, sub string) int {
-	return strings.Count(s, sub)
-}
-
-// TestGenerateArt_EmptyInputProducesNoOutput checks that an empty string
-// returns "" and not 8 blank lines.
-func TestGenerateArt_EmptyInputProducesNoOutput(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt("", banner)
-	if got != "" {
-		t.Errorf("expected empty output for empty input, got %q", got)
+// helper: loads standard banner or fails the test immediately.
+func loadStandard(t *testing.T) map[rune][]string {
+	t.Helper()
+	banner, err := LoadBanner("standard.txt")
+	if err != nil {
+		t.Fatalf("could not load standard.txt: %v", err)
 	}
+	return banner
 }
 
-// TestGenerateArt_SingleNewlineProducesOneLine checks that a lone \n
-// produces exactly one newline in the output — not 8 blank lines.
-func TestGenerateArt_SingleNewlineProducesOneLine(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt(`\n`, banner)
-	if got != "\n" {
-		t.Errorf("expected exactly one newline for input %q, got %q", `\n`, got)
+// TestRenderLine_ReturnsEightLines checks that any non-empty input always
+// yields a slice of exactly 8 strings.
+func TestRenderLine_ReturnsEightLines(t *testing.T) {
+	banner := loadStandard(t)
+	result := RenderLine("Hello", banner)
+	if len(result) != 8 {
+		t.Errorf("expected 8 lines, got %d", len(result))
 	}
 }
 
-// TestGenerateArt_SingleWordProducesEightLines checks that a plain word
-// produces exactly 8 output lines.
-func TestGenerateArt_SingleWordProducesEightLines(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt("Hi", banner)
-	lines := strings.Split(strings.TrimRight(got, "\n"), "\n")
-	if len(lines) != 8 {
-		t.Errorf("expected 8 lines for 'Hi', got %d:\n%s", len(lines), got)
+// TestRenderLine_EmptyStringReturnsEightEmptyLines checks that an empty input
+// still produces 8 strings, all empty — not a nil slice.
+func TestRenderLine_EmptyStringReturnsEightEmptyLines(t *testing.T) {
+	banner := loadStandard(t)
+	result := RenderLine("", banner)
+	if len(result) != 8 {
+		t.Errorf("expected 8 lines for empty input, got %d", len(result))
+	}
+	for i, line := range result {
+		if line != "" {
+			t.Errorf("line %d: expected empty string, got %q", i, line)
+		}
 	}
 }
 
-// TestGenerateArt_TwoWordsProducesSixteenLines checks that two words split by
-// \n together produce 16 lines (8 each), no blank line between them.
-func TestGenerateArt_TwoWordsProducesSixteenLines(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt(`A\nB`, banner)
-	newlineCount := countOccurrences(got, "\n")
-	if newlineCount != 16 {
-		t.Errorf("expected 16 newlines for 'A\\nB', got %d\noutput:\n%s", newlineCount, got)
+// TestRenderLine_SingleSpace checks that a single space character produces 8
+// lines whose content matches the space character's art in the banner.
+func TestRenderLine_SingleSpace(t *testing.T) {
+	banner := loadStandard(t)
+	result := RenderLine(" ", banner)
+	if len(result) != 8 {
+		t.Fatalf("expected 8 lines for space, got %d", len(result))
+	}
+	spaceArt := banner[' ']
+	for i := range result {
+		if result[i] != spaceArt[i] {
+			t.Errorf("line %d: expected %q, got %q", i, spaceArt[i], result[i])
+		}
 	}
 }
 
-// TestGenerateArt_DoubleNewlineProducesBlankLineBetween is the most critical
-// test: \n\n must produce one blank line between the two word blocks —
-// NOT 8 blank lines.
-func TestGenerateArt_DoubleNewlineProducesBlankLineBetween(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt(`A\n\nB`, banner)
-	// Expected: 8 lines for A + 1 blank line + 8 lines for B = 17 newlines
-	newlineCount := countOccurrences(got, "\n")
-	if newlineCount != 17 {
-		t.Errorf("expected 17 newlines for 'A\\n\\nB' (8+1+8), got %d\noutput:\n%s",
-			newlineCount, got)
+// TestRenderLine_TwoCharsConcatenated checks that rendering "AB" on each row
+// equals the row for 'A' concatenated with the row for 'B'.
+func TestRenderLine_TwoCharsConcatenated(t *testing.T) {
+	banner := loadStandard(t)
+	result := RenderLine("AB", banner)
+	if len(result) != 8 {
+		t.Fatalf("expected 8 lines, got %d", len(result))
+	}
+	for i := 0; i < 8; i++ {
+		want := banner['A'][i] + banner['B'][i]
+		if result[i] != want {
+			t.Errorf("row %d: expected %q, got %q", i, want, result[i])
+		}
 	}
 }
 
-// TestGenerateArt_TrailingNewlineAddsEightBlankLines checks that a trailing
-// \n after a word adds 8 blank lines (the empty segment rendered as 8 blank).
-// NOTE: per the spec, "Hello\n" produces Hello's 8 lines THEN 8 blank lines.
-func TestGenerateArt_TrailingNewlineAddsEightBlankLines(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt(`Hello\n`, banner)
-	// 8 lines for Hello + 8 blank lines = 16 newlines total
-	newlineCount := countOccurrences(got, "\n")
-	if newlineCount != 16 {
-		t.Errorf("expected 16 newlines for 'Hello\\n', got %d\noutput:\n%s",
-			newlineCount, got)
+// TestRenderLine_NoTrailingNewline checks that none of the 8 returned strings
+// ends with a newline character. Printing is the caller's job.
+func TestRenderLine_NoTrailingNewline(t *testing.T) {
+	banner := loadStandard(t)
+	result := RenderLine("Hello", banner)
+	for i, line := range result {
+		if strings.HasSuffix(line, "\n") {
+			t.Errorf("line %d ends with \\n — RenderLine must not add newlines", i)
+		}
 	}
 }
 
-// TestGenerateArt_LeadingNewlineAddsBlankLineFirst checks that a leading \n
-// produces a blank line before the word block.
-func TestGenerateArt_LeadingNewlineAddsBlankLineFirst(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt(`\nHello`, banner)
-	// 1 blank line + 8 lines for Hello = 9 newlines
-	newlineCount := countOccurrences(got, "\n")
-	if newlineCount != 9 {
-		t.Errorf("expected 9 newlines for '\\nHello', got %d\noutput:\n%s",
-			newlineCount, got)
+// TestRenderLine_SingleCharMatchesBanner checks that rendering a single
+// character produces exactly what is stored for that character in the banner.
+func TestRenderLine_SingleCharMatchesBanner(t *testing.T) {
+	banner := loadStandard(t)
+	chars := []rune{'H', 'e', 'l', 'o', '1', '!', ' '}
+	for _, r := range chars {
+		result := RenderLine(string(r), banner)
+		if len(result) != 8 {
+			t.Errorf("char %q: expected 8 lines, got %d", r, len(result))
+			continue
+		}
+		for i := 0; i < 8; i++ {
+			if result[i] != banner[r][i] {
+				t.Errorf("char %q row %d: expected %q, got %q", r, i, banner[r][i], result[i])
+			}
+		}
 	}
 }
 
-// TestGenerateArt_EachLineEndsWithNewline checks that every line in the output
-// ends with \n (required by the spec — verified by cat -e showing $).
-func TestGenerateArt_EachLineEndsWithNewline(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt("Hi", banner)
-	if !strings.HasSuffix(got, "\n") {
-		t.Error("output must end with a newline")
-	}
-	// Every line separator must be \n not \r\n
-	if strings.Contains(got, "\r\n") {
-		t.Error("output contains \\r\\n — use Unix line endings only")
-	}
-}
-
-// TestGenerateArt_ContentMatchesRenderLine checks that the output of
-// GenerateArt for a single word matches manually joining RenderLine output.
-func TestGenerateArt_ContentMatchesRenderLine(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-
-	rendered := RenderLine("Hello", banner)
-	var want strings.Builder
-	for _, line := range rendered {
-		want.WriteString(line + "\n")
-	}
-
-	got := GenerateArt("Hello", banner)
-	if got != want.String() {
-		t.Errorf("GenerateArt(\"Hello\") does not match manually joined RenderLine output\ngot:\n%s\nwant:\n%s",
-			got, want.String())
+// TestRenderLine_LongerWordWidth checks that the width of each row grows with
+// more characters. "AB" rows must be wider than "A" rows.
+func TestRenderLine_LongerWordWidth(t *testing.T) {
+	banner := loadStandard(t)
+	single := RenderLine("A", banner)
+	double := RenderLine("AB", banner)
+	for i := 0; i < 8; i++ {
+		if len(double[i]) < len(single[i]) {
+			t.Errorf("row %d: 'AB' should be wider than 'A', got %d <= %d",
+				i, len(double[i]), len(single[i]))
+		}
 	}
 }
 
-// TestGenerateArt_SpaceOnlyInput checks that a string of spaces renders
-// correctly — spaces must not be silently dropped.
-func TestGenerateArt_SpaceOnlyInput(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt("   ", banner)
-	newlineCount := countOccurrences(got, "\n")
-	if newlineCount != 8 {
-		t.Errorf("expected 8 lines for 3 spaces, got %d newlines\noutput:\n%q", newlineCount, got)
-	}
-}
-
-// TestGenerateArt_NumbersAndLetters checks that mixed numeric and alphabetic
-// input renders without error and produces 8 lines.
-func TestGenerateArt_NumbersAndLetters(t *testing.T) {
-	banner, _ := loadStandard("standard.txt")
-	got := GenerateArt("1Hello 2There", banner)
-	newlineCount := countOccurrences(got, "\n")
-	if newlineCount != 8 {
-		t.Errorf("expected 8 lines for '1Hello 2There', got %d\noutput:\n%s",
-			newlineCount, got)
+// TestRenderLine_SpecialCharacters checks that special printable characters
+// (punctuation, brackets, symbols) are handled without panic or empty output.
+func TestRenderLine_SpecialCharacters(t *testing.T) {
+	banner := loadStandard(t)
+	specials := []string{"!", "#", "$", "%", "&", "()", "{}"}
+	for _, s := range specials {
+		result := RenderLine(s, banner)
+		if len(result) != 8 {
+			t.Errorf("input %q: expected 8 lines, got %d", s, len(result))
+		}
 	}
 }

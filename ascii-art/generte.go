@@ -7,37 +7,23 @@ func GenerateArt(input string, banner map[rune][]string) string {
 		return ""
 	}
 
-	parts := strings.Split(input, `\n`)
+	parts := SplitInput(input)
 
-	var result strings.Builder
+	var result []string
 
-	for i, part := range parts {
+	for i, line := range parts {
+		if i != len(parts)-1 && line == "" {
+			result = append(result, "")
 
-		if part == "" {
+		} else {
+			render := RenderLine(line, banner)
+			result = append(result, render...)
+		}
+		if i != len(parts)-1 && line != "" {
+			result = append(result, "")
 
-			if i == len(parts)-1 && len(parts) > 1 && parts[i-1] != "" {
-
-				for j := 0; j < 8; j++ {
-					result.WriteByte('\n')
-				}
-
-				continue
-			}
-
-			// normal blank line
-			if i < len(parts)-1 {
-				result.WriteByte('\n')
-			}
-
-			continue
 		}
 
-		// render normal text
-		for _, row := range RenderLine(part, banner) {
-			result.WriteString(row)
-			result.WriteByte('\n')
-		}
 	}
-
-	return result.String()
+	return strings.Join(result, "\n")
 }
