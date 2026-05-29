@@ -1,0 +1,13 @@
+body {
+    background-color: antiquewhite;
+}
+
+.nin {
+    height: 35px;
+    width: 200px;
+}
+
+button{
+    border-radius: 10px;
+    cursor: pointer;
+}
