@@ -11,3 +11,15 @@ button{
     border-radius: 10px;
     cursor: pointer;
 }
+
+.ban{
+    width: 300px;
+    height: 50px;
+    border-radius: 10px;
+
+}
+
+.box{
+    width: 30px;
+    height: 20px;
+}
