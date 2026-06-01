@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"html/template"
 	"net/http"
 )
 
@@ -21,18 +22,30 @@ func name(s string) string {
 
 }
 
+type user struct {
+	Name     string
+	Phone    string
+	Email    string
+	Password string
+}
+
 func main() {
+	tmpl := template.Must(template.ParseFiles("result.html"))
 	http.Handle("/", http.FileServer(http.Dir("./")))
 	http.HandleFunc("/ascii", func(w http.ResponseWriter, r *http.Request) {
-		a := r.FormValue("user")
-		b := r.FormValue("phone")
-		c := r.FormValue("email")
-		d := r.FormValue("pass")
 
-		fmt.Fprintln(w, "your Name is: ", a)
-		fmt.Fprintln(w, "your phone Number is: ", name(b))
-		fmt.Fprintln(w, "your Email is: ", c)
-		fmt.Fprintln(w, "your Password is: ", d)
+		use := user{
+			Name:     r.FormValue("user"),
+			Phone:    r.FormValue("phone"),
+			Email:    r.FormValue("email"),
+			Password: r.FormValue("pass"),
+		}
+
+		err := tmpl.Execute(w, use)
+		if err != nil {
+			http.Error(w, "Template Error", http.StatusInternalServerError)
+			return
+		}
 
 	})
 
