@@ -1,5 +1,5 @@
 body{
-    background-color: aqua;
+    background-image: url("gidy.jpg");
     display: flex;
      justify-content: center;
      align-items: center;
@@ -29,17 +29,7 @@ body{
     
 }
 
-button {
-    height: 40px;
-    width: 200px;
-    border-radius: 10px;
-    background-color: antiquewhite;body{
-    background-color: aqua;
-    display: flex;
-     justify-content: center;
-     align-items: center;
-      padding-top: 200px;
-}
+
 
 .name{
     background-color: white;
@@ -53,6 +43,9 @@ button {
     width: 300px;
     height: 50px;
     border-radius: 10px;
+    display: block;
+    margin: 0 auto; 
+
 }
 
 .num {
@@ -61,6 +54,8 @@ button {
     background-color: antiquewhite;
     border-radius: 10px;
     width: 200px;
+     display: block;
+    margin: 0 auto; 
     
 }
 
@@ -70,17 +65,15 @@ button {
     border-radius: 10px;
     background-color: antiquewhite;
     cursor: pointer;
+     display: block;
+    margin: 0 auto; 
 }
 
 button:hover {
     background-color: aquamarine;
 }
 
-
-    cursor: pointer;
-}
-
-button:hover {
-    background-color: aquamarine;
+h1 {
+    text-align: center;
 }
 
