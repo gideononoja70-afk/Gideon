@@ -30,7 +30,12 @@ type user struct {
 }
 
 func main() {
-	tmpl := template.Must(template.ParseFiles("result.html"))
+	tmpl, err := template.ParseFiles("result.html")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
 	http.Handle("/", http.FileServer(http.Dir("./")))
 	http.HandleFunc("/ascii", func(w http.ResponseWriter, r *http.Request) {
 

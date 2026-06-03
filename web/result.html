@@ -6,7 +6,7 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
+            background-color: aqua;
 
             display: flex;
             justify-content: center;
@@ -21,7 +21,7 @@
             border-radius: 10px;
             width: 400px;
 
-            box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+            box-shadow: 0px 0px px rgba(0,0,0,0.2);
         }
 
         h1 {
@@ -36,7 +36,7 @@
 
 <body>
 
-    <div>
+    <div class="card">
 
         <h1>User Details</h1>
 
@@ -45,9 +45,8 @@
         <p><strong>Email:</strong> {{.Email}}</p>
 
         <p><strong>Phone:</strong> {{.Phone}}</p>
-        
-        <p><strong>Password:</strong> {{.Password}}</p>
 
+        <p><strong>Password:</strong> {{.Password}}</p>
 
     </div>
 
