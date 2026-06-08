@@ -2,40 +2,65 @@ package main
 
 import (
 	"fmt"
-	"os"
-	"strings"
+	"net/http"
+	"text/template"
 )
+
+type erri struct {
+	Error  string
+	Run    string
+	Result string
+}
+
+var result string
 
 func main() {
 
-	if len(os.Args) != 2 {
-		return
-	}
+	http.Handle("/", http.FileServer(http.Dir("./template")))
+	tem := template.Must(template.ParseFiles("template/in.html", "template/result.html"))
 
-	input := os.Args[1]
+	http.HandleFunc("/ascii", func(w http.ResponseWriter, r *http.Request) {
 
-	data, err := LoadBanner("standard.txt")
-	if err != nil {
-		fmt.Println("error")
-	}
+		nin := erri{}
 
-	line := strings.Split(input, "\n")
+		if r.Method == "POST" {
+			nit := false
 
-	for _, r := range line {
+			name := r.FormValue("ban")
 
-		for row := 0; row < 8; row++ {
-			for _, nin := range r {
-
-				ask, ok := data[nin]
-				if !ok {
-
-					continue
-				}
-
-				fmt.Print(ask[row])
+			if name == "" {
+				nin.Error = "cant be empty"
+				nit = true
 			}
 
-			fmt.Println()
+			if !nit {
+				nin.Run = "SuccessFul"
+
+			}
+			banner := r.FormValue("banner")
+
+			data, err := LoadBanner(banner)
+			if err != nil {
+				nin.Error = "could not load banner"
+			} else {
+				result = Generate(name, data)
+			}
+			http.Redirect(w, r, "/result", http.StatusSeeOther)
+			return
 		}
-	}
+		tem.Execute(w, nin)
+
+	})
+
+	http.HandleFunc("/result", func(w http.ResponseWriter, r *http.Request) {
+		data := erri{
+			Result: result,
+		}
+
+		tem.ExecuteTemplate(w, "result.html", data)
+
+	})
+	fmt.Println("server running on http://localhost:8080/ascii")
+	http.ListenAndServe(":8080", nil)
+
 }

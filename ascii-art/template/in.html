@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Janai Doubt me</title>
+    <link rel="stylesheet" href="sheet.css">
+</head>
+
+<body>
+    <div class="name">
+    
+     <form action="/ascii" method="post">
+    <h1>Ascii Art</h1>
+    <input type="text" class="banner" name="ban" placeholder="Enter Text...">
+    {{if .Error}}
+    <p style="color: red;">{{.Error}}</p>
+    {{end}}
+
+   
+    <br><br> 
+
+    <select class="num" name="banner">
+
+        <option value="standard.txt">Standard</option>
+        <option value="shadow.txt">Shadow</option>
+        <option value="thinkertoy.txt">ThinkerToy</option>
+
+    </select>
+    <br><br>
+      
+    <button class="but"><strong>Generate</strong></button>
+    <br><br>
+
+    <button type="reset">Reset</button>
+
+     {{if .Run}}
+    <p style="color: red;">{{.Run}}</p>
+    {{end}}
+ 
+
+    {{.Result}}
+    </div>
+    </form>
+</body>
+</html>

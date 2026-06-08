@@ -2,7 +2,7 @@ package main
 
 import "strings"
 
-func GenerateArt(input string, banner map[rune][]string) string {
+func Generate(input string, banner map[rune][]string) string {
 	if input == "" {
 		return ""
 	}
