@@ -24,19 +24,16 @@ func main() {
 		nin := erri{}
 
 		if r.Method == "POST" {
-			nit := false
 
 			name := r.FormValue("ban")
 
-			if name == "" {
-				nin.Error = "cant be empty"
-				nit = true
+			for _, r := range name {
+				if r < ' ' || r > '~' {
+					http.Error(w, "404 not found", 400)
+					return
+				}
 			}
 
-			if !nit {
-				nin.Run = "SuccessFul"
-
-			}
 			banner := r.FormValue("banner")
 
 			data, err := LoadBanner(banner)
