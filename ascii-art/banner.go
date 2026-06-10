@@ -1,40 +1,16 @@
 package main
 
 import (
-	"errors"
 	"os"
 	"strings"
 )
 
-func LoadBanner(filename string) (map[rune][]string, error) {
-
+func LoadBanner(filename string) ([]string, error) {
 	data, err := os.ReadFile(filename)
 	if err != nil {
-		return nil, errors.New("error")
-
+		return nil, err
 	}
 
-	line := strings.Split(string(data), "\n")
-
-	if len(line) != 855 {
-		return nil, errors.New("error")
-	}
-
-	gideon := make(map[rune][]string)
-	ascii := rune(32)
-	for i := 1; i < len(line); i += 9 {
-
-		if ascii > 126 {
-			break
-		}
-
-		gideon[ascii] = line[i : i+8]
-		ascii++
-	}
-
-	if len(gideon) != 95 {
-		return nil, errors.New("error")
-	}
-
-	return gideon, nil
+	lines := strings.Split(string(data), "\n")
+	return lines, nil
 }
