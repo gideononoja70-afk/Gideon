@@ -2,38 +2,49 @@ package main
 
 import "fmt"
 
+func Count(s string) map[rune]int {
+	count := make(map[rune]int)
+
+	for _, r := range s {
+		count[r]++
+	}
+	for con, ind := range count {
+		fmt.Println(string(con), ind)
+	}
+
+}
+
 func main() {
+	name := map[string]int{
+		"Gideon": 25,
+		"John":   30,
+		"Mary":   18,
+	}
+	fmt.Println(name["Gideon"])
 
-	var name []string
-	name = append(name, "gideon")
-	name = append(name, "john")
-	name = append(name, "mary")
-	fmt.Println(name)
+	ages := map[string]int{
+		"Gideon": 25,
+		"John":   30,
+		"Mary":   18,
+	}
+	fmt.Println(ages)
 
-	words := []string{
-		"go",
-		"programming",
-		"web",
-		"backend",
-		"api",
+	prices := map[string]int{
+		"apple":  100,
+		"banana": 300,
+	}
+	fmt.Println(prices)
+
+	students := map[string]int{
+		"Gideon": 90,
+		"John":   80,
+		"Mary":   95,
 	}
 
-	var nit []string
+	delete(students, "John")
+	fmt.Println(students)
 
-	for _, r := range words {
-
-		if len(r) > 3 {
-			nit = append(nit, r)
-		}
-
-	}
-	fmt.Println(nit)
-
-	a := []string{"A", "B"}
-	b := []string{"C", "D"}
-
-	a = append(a, b...)
-
-	fmt.Println(a)
+	result := Count("hello")
+	fmt.Println(result)
 
 }
