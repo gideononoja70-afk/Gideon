@@ -3,39 +3,49 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 )
 
 type User struct {
 	Name  string `json:"name"`
 	Email string `json:"email"`
-	Phone string `json:"phone"`
 }
 
 func main() {
 
-	user := []User{
+	http.Handle("/", http.FileServer(http.Dir("./tem")))
 
-		{
-			Name:  "Gideon Onoja",
-			Email: "gideononoja70@gmail.com",
-			Phone: "08149427453",
-		},
+	http.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
 
-		{
-			Name:  "John",
-			Email: "John@gmail.com",
-			Phone: "0908763455",
-		},
-	}
+		user := User{
+			Name: r.FormValue("name"),
 
-	data, err := json.MarshalIndent(user, "", " ")
-	if err != nil {
-		fmt.Println("errora", err)
-	}
+			Email: r.FormValue("email"),
+		}
 
-	err = os.WriteFile("users.Json", data, 0644)
+		file, err := os.ReadFile("users.json")
+		if err != nil {
+			file = []byte("[]")
+		}
 
-	fmt.Println("saved successfuly")
+		var users []User
+		json.Unmarshal(file, &users)
+		users = append(users, user)
+
+		data, err := json.MarshalIndent(users, "", " ")
+		if err != nil {
+			fmt.Println("errora", err)
+		}
+
+		err = os.WriteFile("users.json", data, 0644)
+		if err != nil {
+			fmt.Println(err)
+		}
+
+		fmt.Println("saved successfuly")
+	})
+	fmt.Println("server running on http://localhost:8080")
+	http.ListenAndServe(":8080", nil)
 
 }
