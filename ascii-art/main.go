@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"text/template"
 )
 
@@ -27,7 +28,13 @@ func main() {
 
 			name := r.FormValue("ban")
 
+			name = strings.ReplaceAll(name, "\r\n", "\n")
+
 			for _, r := range name {
+
+				if r == '\n' {
+					continue
+				}
 				if r < ' ' || r > '~' {
 					http.Error(w, "404 not found", 400)
 					return

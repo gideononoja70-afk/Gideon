@@ -4,17 +4,24 @@ import "strings"
 
 func Generate(input string, banner []string) string {
 	lines := strings.Split(input, "\n")
+
 	var result []string
+
 	for _, line := range lines {
+		if line == "" {
+			result = append(result, "")
+			continue
+		}
+
 		for row := 0; row < 8; row++ {
-			Line := ""
+			var rendered string
 
 			for _, ch := range line {
 				start := (int(ch) - 32) * 9
-				Line += banner[start+row]
+				rendered += banner[start+row]
 			}
 
-			result = append(result, Line)
+			result = append(result, rendered)
 		}
 	}
 

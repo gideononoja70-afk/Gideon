@@ -11,12 +11,7 @@
     
      <form action="/ascii" method="post">
     <h1>Ascii Art</h1>
-    <input type="text" class="banner" name="ban" placeholder="Enter Text...">
-    {{if .Error}}
-    <p style="color: red;">{{.Error}}</p>
-    {{end}}
-
-   
+    <textarea name="ban" class="banner" placeholder="Enter Text..."></textarea>
     <br><br> 
 
     <select class="num" name="banner">
