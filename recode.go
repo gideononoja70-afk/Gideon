@@ -9,25 +9,47 @@ import (
 
 func handle(w http.ResponseWriter, r *http.Request) {
 	mode := r.URL.Query().Get("mode")
-	name := r.URL.Query().Get("name")
-	age := r.URL.Query().Get("age")
-
-	if name == "" {
-		fmt.Fprintln(w, strings.ToUpper(mode), strings.ToUpper("failed"))
-		fmt.Fprintln(w, "name is missing")
+	if mode == "" {
+		fmt.Fprintln(w, "NO MODE PROVIDED")
 		return
 	}
 
-	nit, _ := strconv.Atoi(age)
-	if nit < 18 {
-		fmt.Fprintln(w, "Acess Denied")
+	cm := strings.ToUpper(mode) + " " + strings.ToUpper("failed")
+	tv := strings.ToUpper(mode) + " " + strings.ToUpper("mode")
+	if mode == "login" {
+
+		name := r.URL.Query().Get("name")
+		if name == "" {
+			fmt.Fprintln(w, cm)
+
+			fmt.Fprintln(w, "name missing")
+			return
+
+		}
+
+		fmt.Fprintln(w, tv)
+		fmt.Fprintln(w, "Welcome", name)
 	}
 
-	fmt.Fprintln(w, strings.ToUpper(mode), strings.ToUpper("mode"))
+	if mode == "check" {
+		age := r.URL.Query().Get("age")
+		nit, _ := strconv.Atoi(age)
+		if nit < 18 {
+			fmt.Fprintln(w, tv)
+			fmt.Fprintln(w, "Acess Denied")
 
-	fmt.Fprintln(w, "Welcome", name)
+			return
+		} else {
+			fmt.Fprintln(w, tv)
+			fmt.Fprintln(w, "Access granted")
+		}
+
+	}
+
+	fmt.Fprintln(w, "INVALID MODE")
 
 }
+
 func main() {
 	http.HandleFunc("/app", handle)
 
