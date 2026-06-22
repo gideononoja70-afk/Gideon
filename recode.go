@@ -1,50 +1,38 @@
 package main
 
-import "strings"
+import (
+	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
+)
 
-func GenerateArt(input string, banner map[rune][]string) string {
-	if input == "" {
-		return ""
+func handle(w http.ResponseWriter, r *http.Request) {
+	mode := r.URL.Query().Get("mode")
+	name := r.URL.Query().Get("name")
+	age := r.URL.Query().Get("age")
+
+	if name == "" {
+		fmt.Fprintln(w, strings.ToUpper(mode), strings.ToUpper("failed"))
+		fmt.Fprintln(w, "name is missing")
+		return
 	}
 
-	ch, err := ValidateInput(input)
-	if ch != 0 && err != nil {
-		return "input has unsupported characters"
+	nit, _ := strconv.Atoi(age)
+	if nit < 18 {
+		fmt.Fprintln(w, "Acess Denied")
 	}
 
-	parts := SplitInput(input)
+	fmt.Fprintln(w, strings.ToUpper(mode), strings.ToUpper("mode"))
 
-	input = strings.ReplaceAll(input, "\n", "\\n")
+	fmt.Fprintln(w, "Welcome", name)
 
-	var result strings.Builder
+}
+func main() {
+	http.HandleFunc("/app", handle)
 
-	onlyNewLines := true
-	for _, part := range parts {
-		if part != "" {
-			onlyNewLines = false
-			break
-		}
-	}
+	fmt.Println("server http://localhost:8080")
 
-	if onlyNewLines {
-		for i := 0; i < len(parts)-1; i++ {
-			result.WriteByte('\n')
-		}
-		return result.String()
-	}
+	http.ListenAndServe(":8080", nil)
 
-	for _, part := range parts {
-		if part == "" {
-			result.WriteByte('\n')
-			continue
-		}
-
-		rows := RenderLine(part, banner)
-		for _, row := range rows {
-			result.WriteString(row)
-			result.WriteByte('\n')
-		}
-	}
-
-	return result.String()
 }
