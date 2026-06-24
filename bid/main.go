@@ -82,11 +82,104 @@ func ment(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func hello(w http.ResponseWriter, r *http.Request) {
+	name := r.URL.Query().Get("name")
+	if r.Method != "GET" {
+		http.Error(w, "Method Error", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if name != "" {
+		fmt.Fprintln(w, "Hello,", name+"!")
+
+	} else {
+		fmt.Fprintln(w, "Hello, Guest!")
+	}
+
+}
+
+func count(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method == "GET" {
+		fmt.Fprintln(w, "Send a POST request with text to count words")
+
+	}
+
+	if r.Method == "POST" {
+
+		data, _ := io.ReadAll(r.Body)
+
+		fmt.Fprintln(w, len(data))
+
+	}
+
+}
+
+func calculate(w http.ResponseWriter, r *http.Request) {
+
+	op := r.URL.Query().Get("op")
+
+	a := r.URL.Query().Get("a")
+	b := r.URL.Query().Get("b")
+
+	tip := false
+
+	if op == "add" {
+		nit, _ := strconv.Atoi(a)
+		num, _ := strconv.Atoi(b)
+		fmt.Fprintln(w, nit+num)
+		tip = true
+
+	}
+
+	if !tip {
+		http.Error(w, "operation is unknown or parsing fails", 400)
+		return
+	}
+
+}
+
+func agent(w http.ResponseWriter, r *http.Request) {
+	name := r.Header.Get("User-Agent")
+
+	if name == "" {
+		http.Error(w, "Error", 400)
+	}
+	fmt.Fprintln(w, "You are visiting us using:", name)
+}
+
+func dashboard(w http.ResponseWriter, r *http.Request) {
+	nin := r.Header.Get("X-API-Key")
+
+	if nin != "secret123" {
+		http.Error(w, "Not the passcpde", http.StatusUnauthorized)
+	}
+
+}
+
+func legacy(w http.ResponseWriter, r *http.Request) {
+
+	http.Redirect(w, r, "/v2", http.StatusMovedPermanently)
+
+}
+
+func v2(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "Welcome to version 2")
+}
+
 func main() {
 	http.HandleFunc("/status", status)
 	http.HandleFunc("/headers", headers)
 	http.HandleFunc("/echo", echo)
+	http.HandleFunc("/hello", hello)
+	http.HandleFunc("/count", count)
 	http.HandleFunc(" /method-inspector", ment)
+	http.HandleFunc("/agent", agent)
+	http.HandleFunc("/calculate", calculate)
+	http.HandleFunc("/dashboard", dashboard)
+	http.HandleFunc("/legacy", legacy)
+	http.HandleFunc("/v2", v2)
+
 	fmt.Println("http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
 }
