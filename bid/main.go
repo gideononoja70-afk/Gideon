@@ -7,6 +7,11 @@ import (
 	"strconv"
 )
 
+func ping(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "pong")
+
+}
+
 func status(w http.ResponseWriter, r *http.Request) {
 
 	code := r.URL.Query().Get("code")
@@ -179,6 +184,7 @@ func main() {
 	http.HandleFunc("/dashboard", dashboard)
 	http.HandleFunc("/legacy", legacy)
 	http.HandleFunc("/v2", v2)
+	http.HandleFunc("/ping", ping)
 
 	fmt.Println("http://localhost:8080")
 	http.ListenAndServe(":8080", nil)

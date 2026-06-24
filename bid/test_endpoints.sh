@@ -7,6 +7,17 @@ NC='\033[0;0m'
 
 echo -e "${BLUE}=== HTTP Resurgence Verification ===${NC}\n"
 
+# Exercise 1: Basic Ping-Pong Server
+echo -e "${BLUE}[Exercise 1: /ping]${NC}"
+RESPONSE=$(curl -s "$SERVER_URL/ping")
+if [ "$RESPONSE" == "pong" ]; then
+    echo -e "${GREEN}✔ PASS: Got 'pong'${NC}"
+else
+    echo -e "${RED}✘ FAIL: Expected 'pong', got '$RESPONSE'${NC}"
+fi
+echo ""
+
+
 # Exercise 7: Simple Redirector
 echo -e "${BLUE}[Exercise 7: /legacy -> /v2]${NC}"
 # Test redirect status
