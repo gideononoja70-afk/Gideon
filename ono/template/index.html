@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Document</title>
+</head>
+<body>
+    <form action="/ascii-art" method="post">
+        <h1>Recode</h1>
+    <textarea name="text"></textarea>
+    <input type="text" name="banner">
+
+   
+     <button>Generate</button>
+  <br><br>
+
+
+    </form>
+      <pre>{{.Result}}</pre>
+
+
+      <a href="/ascii-art-switch?text={{.Text}}&banner=standard.txt">standard</a>
+      <a href="/ascii-art-switch?text={{.Text}}&banner=shadow.txt">shadow</a>
+      <a href="/ascii-art-switch?text={{.Text}}&banner=thinkertoy.txt">thinkertoy</a>
+    
+</body>
+</html>
