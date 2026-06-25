@@ -7,21 +7,28 @@ import (
 )
 
 type User struct {
-	Result string
 	Text   string
 	Banner string
+	Result string
 }
 
 var tem *template.Template
 
 func ascii(w http.ResponseWriter, r *http.Request) {
 
+	if r.Method == http.MethodGet {
+		err := tem.Execute(w, nil)
+		if err != nil {
+			http.Error(w, "Internal Server Error", 500)
+		}
+		return
+	}
 	if r.Method == "POST" {
-
 		text := r.FormValue("text")
+		banner := r.FormValue("banner")
 
 		if text == "" {
-			http.Error(w, "error", 400)
+			http.Error(w, "Field is Empty", 500)
 			return
 		}
 
@@ -31,13 +38,16 @@ func ascii(w http.ResponseWriter, r *http.Request) {
 			if r == '\n' {
 				continue
 			}
-
 		}
 
-		banner := r.FormValue("banner")
 		data, err := LoadBanner(banner)
 		if err != nil {
-			http.Error(w, "Error", 400)
+			http.Error(w, "internal Error", 500)
+		}
+
+		switch banner {
+		case "standard":
+			data, _ = LoadBanner("standard.txt")
 		}
 
 		st := User{
@@ -45,7 +55,6 @@ func ascii(w http.ResponseWriter, r *http.Request) {
 			Banner: banner,
 			Result: Generate(text, data),
 		}
-
 		tem.Execute(w, st)
 
 	}
@@ -53,21 +62,18 @@ func ascii(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleswitch(w http.ResponseWriter, r *http.Request) {
-	user := r.URL.Query().Get("text")
-	font := r.URL.Query().Get("banner")
-
-	banner, err := LoadBanner(font)
+	text := r.URL.Query().Get("text")
+	banner := r.URL.Query().Get("banner")
+	data, err := LoadBanner(banner)
 	if err != nil {
-		http.Error(w, "404 not found", 404)
-		return
+		http.Error(w, "internal Error", 500)
 	}
 
 	st := User{
-		Text:   user,
-		Banner: font,
-		Result: Generate(user, banner),
+		Text:   text,
+		Banner: banner,
+		Result: Generate(text, data),
 	}
-
 	tem.Execute(w, st)
 
 }

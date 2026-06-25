@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"strings"
 )
@@ -8,7 +9,7 @@ import (
 func LoadBanner(filename string) ([]string, error) {
 	data, err := os.ReadFile(filename)
 	if err != nil {
-		return nil, err
+		return nil, errors.New("error")
 	}
 
 	lines := strings.Split(string(data), "\n")
