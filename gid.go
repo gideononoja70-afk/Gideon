@@ -1,17 +1,32 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"net/http"
+)
 
-func Count(s string) map[rune]int {
-	count := make(map[rune]int)
+func UserService(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
 
-	for _, r := range s {
-		count[r]++
+		name := r.URL.Query().Get("name")
+		age := r.URL.Query().Get("age")
+
+		if name != "" {
+			fmt.Fprintln(w, "Hello", name+"!")
+		} else {
+			http.Error(w, "missing query", http.StatusBadRequest)
+			return
+
+		}
+
+		if age != "" {
+			fmt.Fprintln(w, "You are", age+" years old.")
+		} else {
+			http.Error(w, "missing query", http.StatusBadRequest)
+			return
+
+		}
+
 	}
-	return count
-}
 
-func main() {
-	result := Count("hello")
-	fmt.Println(result)
 }
