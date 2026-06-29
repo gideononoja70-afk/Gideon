@@ -26,6 +26,11 @@ func ascii(w http.ResponseWriter, r *http.Request) {
 	if r.Method == "POST" {
 		text := r.FormValue("text")
 		banner := r.FormValue("banner")
+		if banner == "" {
+			http.Error(w, "banner Empty", 404)
+			return
+
+		}
 
 		if text == "" {
 			http.Error(w, "Field is Empty", 500)
@@ -40,14 +45,27 @@ func ascii(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
+		switch banner {
+		case "standard":
+			banner = "standard.txt"
+		case "shadow":
+			banner = "shadow.txt"
+		case "thinkertoy":
+			banner = "thinkertoy.txt"
+		default:
+			http.Error(w, "Invalid banner", http.StatusBadRequest)
+			return
+		}
+
 		data, err := LoadBanner(banner)
 		if err != nil {
 			http.Error(w, "internal Error", 500)
 		}
 
-		switch banner {
-		case "standard":
-			data, _ = LoadBanner("standard.txt")
+		if len(data) == 1 {
+			http.Error(w, "empty banner oh", http.StatusInternalServerError)
+			return
+
 		}
 
 		st := User{
